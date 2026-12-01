@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全新 CSS 特性 Demo</title>
+<style>
+*{box-sizing:border-box}
+
+/* 主题基础：color-scheme 驱动 light-dark() */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f5f6fa,#0f1117);
+  --surface:light-dark(#fff,#181b23);
+  --surface-2:light-dark(#eef0f6,#21252f);
+  --text:light-dark(#16181d,#e6e8ec);
+  --muted:light-dark(#5c6270,#9aa1ae);
+  --border:light-dark(#e3e5ec,#2a2f3a);
+  --accent:#6c5ce7;
+}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+
+body{
+  margin:0;font-family:ui-sans-serif,system-ui,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.6;
+}
+.hero{padding:48px 24px 24px;text-align:center}
+.hero h1{font-size:clamp(22px,4vw,32px);margin:0 0 6px}
+.hero p{margin:0 0 16px;color:var(--muted);font-size:14px}
+#themeBtn{
+  padding:8px 20px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:600;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);
+}
+
+main{
+  max-width:1120px;margin:0 auto;padding:0 24px 80px;
+  display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+}
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0;
+}
+.card.wide{grid-column:1/-1}
+.card h2{font-size:16px;margin:0;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.num{
+  display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;
+  background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;flex:none;
+}
+.support{font-size:11px;padding:2px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted);margin-left:auto;white-space:nowrap}
+.mini-label{font-size:12px;color:var(--muted);margin:0 0 6px;font-weight:600}
+.desc{font-size:13px;color:var(--muted);margin:0}
+pre{margin:0;background:var(--surface-2);border-radius:10px;padding:12px;overflow-x:auto;font-size:12.5px;line-height:1.6}
+code{font-family:ui-monospace,Menlo,Consolas,monospace}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+
+/* 1. margin-trim */
+.mt-wrap{border:1px dashed var(--border);border-radius:10px;padding:0 12px}
+.mt-list{margin:0;padding:0;list-style:none;margin-trim:block}
+.mt-list.off{margin-trim:none}
+.mt-list li{margin-block:18px;padding:9px 13px;border-radius:8px;background:var(--surface-2);border-left:3px solid var(--accent);font-size:13.5px}
+
+/* 2. symbols() */
+.sym-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.sym-grid ul{margin:0;padding-left:28px;font-size:13.5px;line-height:1.9}
+.sym-cyclic{list-style:symbols(cyclic "★" "◆" "●")}
+.sym-fixed{list-style:symbols(fixed "①" "②" "③")}
+.sym-symbolic{list-style:symbols(symbolic "★" "✚")}
+.sym-numeric{list-style:symbols(numeric "0" "1" "2")}
+
+/* 3. progress()：返回 0–1 的数值 */
+.pr-demo{--val:40}
+.track{height:14px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.fill{
+  height:100%;border-radius:inherit;
+  width:40%;                                               /* 回退 */
+  width:calc(progress(var(--val),0,100) * 100%);
+  background:hsl(0 75% 45%);                               /* 回退 */
+  background:hsl(calc(progress(var(--val),0,100) * 140) 75% 45%);
+  transition:width .2s,background .2s;
+}
+.pr-row{display:flex;align-items:center;gap:12px}
+.pr-row input{flex:1;accent-color:var(--accent)}
+.pr-val{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;min-width:42px;text-align:right}
+
+/* 4. light-dark() 配合渐变 */
+.ld-swatch{
+  height:90px;border-radius:12px;
+  background-image:light-dark(
+    linear-gradient(135deg,#ffd166,#ef476f),
+    linear-gradient(135deg,#06d6a0,#118ab2)
+  );
+}
+.ld-icon{text-align:center;font-size:15px;font-weight:600}
+.ld-icon::after{content:light-dark("☀️ 浅色模式","🌙 深色模式")}
+
+/* 5. alpha()：从单一主色派生各透明度 */
+.alpha-row{display:flex;gap:10px;flex-wrap:wrap}
+.alpha-row span{
+  width:52px;height:52px;border-radius:12px;display:grid;place-items:center;
+  font-size:11px;font-weight:700;color:var(--muted);background:var(--accent);
+}
+.a100{background:alpha(from var(--accent) / 100%)}
+.a75 {background:alpha(from var(--accent) / 75%)}
+.a50 {background:alpha(from var(--accent) / 50%)}
+.a25 {background:alpha(from var(--accent) / 25%)}
+
+/* 6. random() */
+.rand-grid{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:6px 0}
+.rand{
+  width:random(38px,80px);
+  height:random(38px,80px);
+  border-radius:12px;
+  background:hsl(200 70% 55%);            /* 回退 */
+  background:hsl(random(0,360) 72% 58%);
+  transform:rotate(random(-22deg,22deg));
+}
+
+/* 7. text-overflow 自定义字符串 */
+.to-box{
+  padding:10px 13px;border-radius:10px;background:var(--surface-2);font-size:13.5px;
+  white-space:nowrap;overflow:hidden;
+}
+.to-ellipsis{text-overflow:ellipsis}
+.to-custom{text-overflow:" …（阅读全文）"}
+
+/* 8. scroll-snap-type: pair（实验性） */
+.snap-wrap{
+  height:280px;overflow:auto;border-radius:12px;background:var(--surface-2);
+  scroll-snap-type:pair mandatory;
+  display:grid;grid-template-columns:repeat(3,180px);grid-template-rows:repeat(3,100px);
+  gap:44px;padding:24px;
+}
+.snap-item{
+  scroll-snap-align:start;display:grid;place-items:center;border-radius:12px;
+  background:var(--surface);border:1px solid var(--border);color:var(--accent);
+  font-weight:700;font-size:18px;
+}
+
+/* 9. sibling-index() / sibling-count() */
+.bars{display:flex;align-items:flex-end;gap:9px;height:150px}
+.bars>div{
+  flex:1;border-radius:7px 7px 0 0;
+  height:20px;                                            /* 回退 */
+  height:calc(sibling-index() * 22px);
+  background:hsl(35 70% 55%);                             /* 回退 */
+  background:hsl(calc(sibling-index() * 360 / sibling-count()) 72% 56%);
+  transition:height .35s,background .35s;
+}
+.stagger-menu{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.stagger-menu li{
+  padding:10px 14px;border-radius:10px;background:var(--surface-2);font-size:13.5px;
+  opacity:0;transform:translateX(-14px);
+  transition:opacity .3s,transform .3s;
+  transition-delay:calc((sibling-index() - 1) * 60ms);    /* 开：逐个延迟 */
+}
+.stagger-menu:not(.open) li{
+  transition-delay:calc((sibling-count() - sibling-index()) * 60ms); /* 关：倒序 */
+}
+.stagger-menu.open li{opacity:1;transform:none}
+
+.btn{
+  padding:8px 16px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;
+  border:1px solid var(--border);background:var(--surface-2);color:var(--text);
+}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap}
+footer{max-width:1120px;margin:0 auto;padding:0 24px 50px;color:var(--muted);font-size:12.5px;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>全新 CSS 特性 <span style="color:var(--accent)">DEMO</span></h1>
+  <p>每个特性都有可运行示例与代码片段 · 刷新页面可看 random() 新结果</p>
+  <button id="themeBtn">切换浅色 / 深色</button>
+</header>
+
+<main>
+
+  <section class="card wide">
+    <h2><span class="num">1</span>margin-trim <span class="support">Safari 完整 · Chrome/Edge 部分</span></h2>
+    <p class="desc">去掉列表首尾元素多余的外边距，只保留元素之间的间距——不用 flex gap 也能做到。</p>
+    <div class="grid2">
+      <div><p class="mini-label">默认（首尾多余 margin）</p>
+        <div class="mt-wrap"><ul class="mt-list off"><li>第一项</li><li>第二项</li><li>第三项</li></ul></div></div>
+      <div><p class="mini-label">margin-trim: block</p>
+        <div class="mt-wrap"><ul class="mt-list"><li>第一项</li><li>第二项</li><li>第三项</li></ul></div></div>
+    </div>
+    <pre><code>ul { margin-trim: block; }  /* block-start / block-end / inline */
+ul li { margin-block: 18px; }</code></pre>
+  </section>
+
+  <section class="card wide">
+    <h2><span class="num">2</span>symbols() <span class="support">除 Safari 外均支持</span></h2>
+    <p class="desc">完全自定义列表标记：cyclic 循环 / fixed 用尽回退 / symbolic 叠加 / numeric 跳过首位。</p>
+    <div class="sym-grid">
+      <div><p class="mini-label">cyclic</p><ul class="sym-cyclic"><li>一</li><li>二</li><li>三</li><li>四</li></ul></div>
+      <div><p class="mini-label">fixed</p><ul class="sym-fixed"><li>一</li><li>二</li><li>三</li><li>四</li></ul></div>
+      <div><p class="mini-label">symbolic</p><ul class="sym-symbolic"><li>一</li><li>二</li><li>三</li><li>四</li></ul></div>
+      <div><p class="mini-label">numeric</p><ul class="sym-numeric"><li>一</li><li>二</li><li>三</li><li>四</li></ul></div>
+    </div>
+    <pre><code>ul { list-style: symbols(cyclic "★" "◆" "●"); }</code></pre>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>progress() <span class="support">较新</span></h2>
+    <p class="desc">把值映射到 min–max 区间，返回 0–1 数值，可用于宽度和颜色。</p>
+    <div class="pr-demo" id="prDemo">
+      <div class="pr-row"><input type="range" id="prSlider" min="0" max="100" value="40"><span class="pr-val" id="prVal">40%</span></div>
+      <div class="track"><div class="fill"></div></div>
+    </div>
+    <pre><code>.fill {
+  width: calc(progress(var(--val), 0, 100) * 100%);
+  background: hsl(calc(progress(var(--val),0,100) * 140) 75% 45%);
+}</code></pre>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span>light-dark() <span class="support">全浏览器</span></h2>
+    <p class="desc">现在支持图片与渐变，点页头按钮切主题即可看到切换效果。</p>
+    <div class="ld-swatch"></div>
+    <div class="ld-icon"></div>
+    <pre><code>:root { color-scheme: light dark; }
+.bg { background-image: light-dark(浅色渐变, 深色渐变); }</code></pre>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">5</span>alpha() <span class="support">较新</span></h2>
+    <p class="desc">从单一主色派生各透明度——设计系统只需维护一个颜色。</p>
+    <div class="alpha-row">
+      <span class="a100">100%</span><span class="a75">75%</span>
+      <span class="a50">50%</span><span class="a25">25%</span>
+    </div>
+    <pre><code>.chip { background: alpha(from var(--accent) / 75%); }</code></pre>
+  </section>
+
+  <section class="card wide">
+    <h2><span class="num">6</span>random() <span class="support">Chrome/Edge · Firefox Beta</span></h2>
+    <p class="desc">纯 CSS 随机值：每次刷新，每块尺寸、角度、颜色都不同。</p>
+    <div class="rand-grid">
+      <div class="rand"></div><div class="rand"></div><div class="rand"></div>
+      <div class="rand"></div><div class="rand"></div><div class="rand"></div>
+      <div class="rand"></div><div class="rand"></div>
+    </div>
+    <pre><code>.note {
+  width: random(38px, 80px);
+  transform: rotate(random(-22deg, 22deg));
+  background: hsl(random(0, 360) 72% 58%);
+}
+/* 第三参数 = 步进：random(0, 240, 60) → 0/60/120/180/240 */</code></pre>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">7</span>text-overflow 自定义 <span class="support">除 Safari 外均支持</span></h2>
+    <p class="desc">溢出省略不再只能用三个点，可以是任意字符串。</p>
+    <p class="mini-label">ellipsis</p>
+    <div class="to-box to-ellipsis">这是一段很长很长的文字，用来演示文本溢出时的截断效果。</div>
+    <p class="mini-label">自定义字符串</p>
+    <div class="to-box to-custom">这是一段很长很长的文字，用来演示文本溢出时的截断效果。</div>
+    <pre><code>.box { white-space: nowrap; overflow: hidden;
+  text-overflow: " …（阅读全文）"; }</code></pre>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">8</span>scroll-snap-type: pair <span class="support">实验性</span></h2>
+    <p class="desc">替代 both：X/Y 两轴同时吸附到同一个元素，适合地图与错位网格。试着滚动。</p>
+    <div class="snap-wrap">
+      <div class="snap-item">1</div><div class="snap-item">2</div><div class="snap-item">3</div>
+      <div class="snap-item">4</div><div class="snap-item">5</div><div class="snap-item">6</div>
+      <div class="snap-item">7</div><div class="snap-item">8</div><div class="snap-item">9</div>
+    </div>
+    <pre><code>.map { scroll-snap-type: pair mandatory; }
+.pin { scroll-snap-align: start; }</code></pre>
+  </section>
+
+  <section class="card wide">
+    <h2><span class="num">9</span>sibling-index() / sibling-count() <span class="support">Chrome/Edge 138+</span></h2>
+    <p class="desc">在 CSS 里拿到元素索引与兄弟总数，自动配色、错峰动画无需 JS。</p>
+    <div class="bars" id="bars">
+      <div></div><div></div><div></div><div></div><div></div><div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="addBar">+ 加一根</button>
+      <button class="btn" id="delBar">− 减一根</button>
+      <button class="btn" id="menuBtn">开 / 关菜单</button>
+    </div>
+    <ul class="stagger-menu" id="menu">
+      <li>首页</li><li>产品</li><li>案例</li><li>价格</li><li>联系我们</li>
+    </ul>
+    <pre><code>.bar {
+  height: calc(sibling-index() * 22px);
+  background: hsl(calc(sibling-index() * 360 / sibling-count()) 72% 56%);
+}
+.menu li { transition-delay: calc((sibling-index() - 1) * 60ms); }</code></pre>
+  </section>
+
+</main>
+
+<footer>实验性特性在支持的浏览器中生效，不支持时回退到声明在前的基础值，页面不会崩。</footer>
+
+<script>
+const root = document.documentElement;
+document.getElementById('themeBtn').onclick = () => {
+  const cur = root.dataset.theme;
+  root.dataset.theme = !cur
+    ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark')
+    : (cur === 'dark' ? 'light' : 'dark');
+};
+
+const demo = document.getElementById('prDemo');
+document.getElementById('prSlider').addEventListener('input', e => {
+  demo.style.setProperty('--val', e.target.value);
+  document.getElementById('prVal').textContent = e.target.value + '%';
+});
+
+const bars = document.getElementById('bars');
+document.getElementById('addBar').onclick = () => { if (bars.children.length < 12) bars.appendChild(document.createElement('div')); };
+document.getElementById('delBar').onclick = () => { if (bars.children.length > 1) bars.lastElementChild.remove(); };
+document.getElementById('menuBtn').onclick = () => document.getElementById('menu').classList.toggle('open');
+</script>
+</body>
+</html>
