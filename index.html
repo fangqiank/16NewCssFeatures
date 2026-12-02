@@ -71,7 +71,13 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
 
 /* 3. progress()：返回 0–1 的数值 */
 .pr-demo{--val:40}
-.track{height:14px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.track{position:relative;height:14px;border-radius:999px;background:var(--surface-2)}
+.truck{
+  position:absolute;top:50%;left:0;
+  left:calc(progress(var(--val),0,100) * 100%);
+  translate:-100% -50%;
+  transition:left .2s;
+}
 .fill{
   height:100%;border-radius:inherit;
   width:40%;                                               /* 回退 */
@@ -271,11 +277,16 @@ ul li { margin-block: 18px; }</code></pre>
     <p class="desc">把值映射到 min–max 区间，返回 0–1 数值，可用于宽度和颜色。</p>
     <div class="pr-demo" id="prDemo">
       <div class="pr-row"><input type="range" id="prSlider" min="0" max="100" value="40"><span class="pr-val" id="prVal">40%</span></div>
-      <div class="track"><div class="fill"></div></div>
+      <div class="track"><div class="fill"></div><span class="truck">🚚</span></div>
     </div>
     <pre><code>.fill {
   width: calc(progress(var(--val), 0, 100) * 100%);
   background: hsl(calc(progress(var(--val),0,100) * 140) 75% 45%);
+}
+.truck {   /* 同一个变量驱动位置 */
+  position: absolute;
+  left: calc(progress(var(--val), 0, 100) * 100%);
+  translate: -100% -50%;
 }</code></pre>
   </section>
 
