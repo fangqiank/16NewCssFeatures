@@ -2,7 +2,7 @@
 
 来源：[16 brand new CSS features you need to know in 2026](https://youtu.be/mUdAoSwJ8Uw)（Kevin Powell 风格盘点）。
 
-本仓库包含一个单文件 demo（`index.html`，无依赖），可直接浏览器打开，或访问线上版：
+本仓库包含一个单文件 demo（`index.html`，无依赖），**覆盖全部 16 个特性**，可直接浏览器打开，或访问线上版：
 **https://fangqiank.github.io/16NewCssFeatures/**
 
 ## 特性总览
